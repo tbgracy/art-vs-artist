@@ -37,9 +37,6 @@ npm run dev
 ### Submit a pull request
 
 ## 🗺️ Roadmap
-- [ ] Dark mode (use context for state management and read a bit for inspiration before coding) (mampiasa radial gradient(s))
-- [ ] SEO
 - [ ] Add help section
 - [ ] Add reset button
-- [ ] Add language switch
 - [ ] Add border customization
