@@ -18,7 +18,7 @@ function App() {
       <button onClick={(e) => saveImage(e, frame.current!)}>Download your #artvsartist{currentYear}</button>
     </main>
     <footer>
-      &copy; {currentYear} - Made with 🧠 by <a href="https://github.com/tbgracy" target='_blank'>@tbgracy</a> aka <a href="https://www.instagram.com/graa.uus/" target='_blank'>@graa.uus</a>
+      &copy; <a href="https://github.com/tbgracy" target='_blank'>@tbgracy</a> / <a href="https://www.instagram.com/graa.uus/" target='_blank'>@graa.uus</a>
     </footer>
   </>
 }
