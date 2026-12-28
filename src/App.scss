@@ -1,4 +1,4 @@
-$side: 25vh;
+$side: #{"min(25vh, 31vw)"};
 $accent-color: #e282ce;
 
 footer {
@@ -11,7 +11,8 @@ main {
   align-items: center;
   gap: 1rem;
   justify-content: center;
-  height: 95vh;
+  min-height: 95vh;
+  min-height: 95dvh;
   padding-bottom: 1rem;
   box-sizing: border-box;
 
@@ -25,8 +26,8 @@ main {
   }
 
   section.frame {
-    width: $side * 3;
-    height: $side * 3;
+    width: calc(#{$side} * 3);
+    height: calc(#{$side} * 3);
     display: flex;
     flex-wrap: wrap;
     box-shadow: 0 0 1px black; 
@@ -74,5 +75,14 @@ main {
         padding: .5rem;
       }
     }
+  }
+}
+
+@media (hover: none) {
+  main section.frame .square label {
+    display: flex;
+    align-items: center;
+    margin: .25rem;
+    padding: .3rem;
   }
 }

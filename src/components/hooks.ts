@@ -1,49 +1,63 @@
-import { useState } from "react";
+import { useRef } from "react";
 
-export default function useCropper(imagePreviewElement: HTMLImageElement) {
+export default function useCropper() {
     const minZoom = 1;
     const maxZoom = 10;
 
-    const [scale, setScale] = useState(1);
-    const [mouseIsDown, setMouseIsDown] = useState(false);
-    const [translation, setTranslation] = useState({ x: 0, y: 0 });
+    const scale = useRef(1);
+    const translation = useRef({ x: 0, y: 0 });
 
-    function startMovement(e: React.MouseEvent) {
+    const pointers = useRef(new Map<number, { x: number, y: number }>());
+
+    function applyTransform(image: HTMLImageElement) {
+        image.style.scale = `${scale.current}`;
+        image.style.translate = `${translation.current.x}px ${translation.current.y}px`;
+    }
+
+    function zoomBy(image: HTMLImageElement, newScale: number) {
+        scale.current = Math.min(maxZoom, Math.max(minZoom, newScale));
+        applyTransform(image);
+    }
+
+    function measure() {
+        const [a, b = a] = Array.from(pointers.current.values());
+        return {
+            x: (a.x + b.x) / 2,
+            y: (a.y + b.y) / 2,
+            distance: Math.hypot(a.x - b.x, a.y - b.y),
+        };
+    }
+
+    function startMovement(e: React.PointerEvent<HTMLImageElement>) {
+        if (e.button !== 0) return;
         e.preventDefault();
-        setMouseIsDown(true);
+        e.currentTarget.setPointerCapture(e.pointerId);
+        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
 
-    function endMovement(e: React.MouseEvent) {
-        e.preventDefault();
-        setMouseIsDown(false);
+    function endMovement(e: React.PointerEvent<HTMLImageElement>) {
+        pointers.current.delete(e.pointerId);
     }
 
-    function moveImage(e: React.MouseEvent) {
-        e.preventDefault();
+    function moveImage(e: React.PointerEvent<HTMLImageElement>) {
+        if (!pointers.current.has(e.pointerId)) return;
 
-        if (mouseIsDown) {
-            const newX = translation.x + e.movementX;
-            const newY = translation.y + e.movementY;
-            if (newX)
-                setTranslation({ x: newX, y: newY })
-            const scaleValue = imagePreviewElement.style.scale;
-            imagePreviewElement.setAttribute('style', `scale: ${scaleValue}; translate: ${translation.x}px ${translation.y}px`)
-        }
+        const before = measure();
+        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const after = measure();
+
+        translation.current = {
+            x: translation.current.x + after.x - before.x,
+            y: translation.current.y + after.y - before.y,
+        };
+
+        const ratio = before.distance > 0 ? after.distance / before.distance : 1;
+        zoomBy(e.currentTarget, scale.current * ratio);
     }
 
-    function zoomImage(e: React.WheelEvent) {
-        const dY = e.deltaY;
-
-        if (dY < 0) {
-            if (scale + .1 < maxZoom)
-                setScale(scale + .1)
-        } else {
-            if (scale - .1 > minZoom)
-                setScale(scale - .1)
-        }
-        const translationValue = imagePreviewElement.style.translate;
-        imagePreviewElement.setAttribute('style', `scale: ${scale}; translate: ${translationValue}`)
+    function zoomImage(e: React.WheelEvent<HTMLImageElement>) {
+        zoomBy(e.currentTarget, scale.current + (e.deltaY < 0 ? .1 : -.1));
     }
 
-    return {startMovement, endMovement, moveImage, zoomImage};
+    return { startMovement, endMovement, moveImage, zoomImage };
 }

@@ -10,6 +10,7 @@ export default function useSave() {
         e.preventDefault();
         html2canvas(frame, {
             scale: 4,
+            ignoreElements: (element) => element.tagName === 'LABEL'
         }).then((canvas) => {
             const downloadImageLink = document.createElement("a");
             document.body.appendChild(downloadImageLink);

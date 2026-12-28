@@ -11,7 +11,7 @@ export default function Square() {
     const imageInput = useRef<HTMLInputElement>(null);
     const imagePreview = useRef<HTMLImageElement>(null);
 
-    const { startMovement, endMovement, moveImage, zoomImage } = useCropper(imagePreview.current!);
+    const { startMovement, endMovement, moveImage, zoomImage } = useCropper();
 
     const [imagePresent, setImagePresent] = useState(false);
 
@@ -27,10 +27,13 @@ export default function Square() {
         <input ref={imageInput} type="file" name="image" id={id} accept="image/*" onChange={showImage} />
         <img ref={imagePreview} alt="one of the nine challenge images" className={imagePresent ? '' : 'hide'}
             onWheel={zoomImage}
-            onMouseDown={startMovement}
-            onMouseUp={endMovement}
-            onMouseLeave={endMovement}
-            onMouseMove={moveImage}
+            onPointerDown={startMovement}
+            onPointerUp={endMovement}
+            onPointerCancel={endMovement}
+            onLostPointerCapture={endMovement}
+            onPointerMove={moveImage}
+            style={{ touchAction: 'none' }}
+            draggable={false}
         />
     </article>
 }
