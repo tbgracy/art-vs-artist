@@ -19,11 +19,11 @@ If you wanna try the project locally and mess around, follow the steps below.
 ### Clone the repo
 
 ```bash
-git clone https://github.com/tbgracy/bubus
+git clone https://github.com/tbgracy/art-vs-artist
 ```
 ### Install all the dependencies
 ```bash
-cd ./bubus
+cd ./art-vs-artist
 npm i
 ```
 
