@@ -20,7 +20,9 @@ export default function useCropper() {
     }
 
     function measure() {
-        const [a, b = a] = Array.from(pointers.current.values());
+        const points = Array.from(pointers.current.values());
+        const a = points[0];
+        const b = points[1] ?? a;
         return {
             x: (a.x + b.x) / 2,
             y: (a.y + b.y) / 2,
